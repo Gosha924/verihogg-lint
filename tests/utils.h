@@ -2,8 +2,11 @@
 
 #include <gtest/gtest.h>
 
+#include <cstdint>
 #include <filesystem>
 #include <functional>
+#include <string>
+#include <vector>
 
 #include "Surelog/CommandLine/CommandLineParser.h"
 #include "Surelog/Design/Design.h"
@@ -31,6 +34,20 @@ void CheckWithNoErrorsExpected(
 }  // namespace test
 
 namespace global {
+
+struct Diagnostic {
+  SURELOG::ErrorDefinition::ErrorType type;
+  std::string path;
+  std::uint32_t line = 0;
+  std::uint16_t column = 0;
+  std::string message;
+};
+
+auto CollectDiagnostics(
+    const fs::path& file_path,
+    const std::function<void(SL::Design*, SL::ErrorContainer*,
+                             SL::SymbolTable*)>& check_func)
+    -> std::vector<Diagnostic>;
 
 void CheckWithErrorsExpected(
     const fs::path& tests_path, verihogg_lint::LintIdEnum errorIdExpected,

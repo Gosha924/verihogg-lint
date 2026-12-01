@@ -94,6 +94,7 @@ enum LintIdEnum : uint16_t {
   LINT_CONDITIONAL_BLOCKS_CROSS_FILE,
   LINT_CONSTRUCTS_CROSS_FILE,
   LINT_NO_DIRECTIVES_IN_ELEMENT_FILES,
+  LINT_FILE_ENCODING_MUST_BE_SAME,
 };
 // NOLINTEND(cppcoreguidelines-use-enum-class)
 
@@ -332,6 +333,9 @@ inline constexpr std::array kLintRules = {
     LintRuleInfo{
         .type = LINT_NO_DIRECTIVES_IN_ELEMENT_FILES,
         .text = "Do not use directives in files containing elements: %s"},
+    LintRuleInfo{
+        .type = LINT_FILE_ENCODING_MUST_BE_SAME,
+        .text = "File encoding does not match the reference encoding: %s"},
 };
 
 inline void RegisterLintRules() {

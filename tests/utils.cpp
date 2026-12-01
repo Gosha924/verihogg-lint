@@ -1,3 +1,5 @@
+#include "utils.h"
+
 #include <Surelog/Library/Library.h>
 #include <gtest/gtest.h>
 
@@ -6,11 +8,14 @@
 #include <iostream>
 #include <memory>
 #include <string>
+#include <vector>
 
 #include "Surelog/API/Surelog.h"
 #include "Surelog/CommandLine/CommandLineParser.h"
+#include "Surelog/Common/FileSystem.h"
 #include "Surelog/Design/Design.h"
 #include "Surelog/Design/FileContent.h"
+#include "Surelog/ErrorReporting/Error.h"
 #include "Surelog/ErrorReporting/ErrorContainer.h"
 #include "Surelog/Library/Library.h"
 #include "Surelog/Library/LibrarySet.h"
@@ -112,6 +117,39 @@ void CheckWithErrorsExpected(
 }  // namespace test
 
 namespace global {
+auto CollectDiagnostics(
+    const fs::path& file_path,
+    const std::function<void(SL::Design*, SL::ErrorContainer*,
+                             SL::SymbolTable*)>& check_func)
+    -> std::vector<Diagnostic> {
+  auto symbols = std::make_unique<SURELOG::SymbolTable>();
+  auto errors = std::make_unique<SURELOG::ErrorContainer>(symbols.get());
+
+  SL::Design* design =
+      GetDesignFromPath(file_path, errors.get(), symbols.get());
+  if (design == nullptr) {
+    return {};
+  }
+
+  check_func(design, errors.get(), symbols.get());
+
+  std::vector<Diagnostic> diagnostics;
+  diagnostics.reserve(errors->getErrors().size());
+  for (const SL::Error& error : errors->getErrors()) {
+    Diagnostic diagnostic{.type=error.getType(), .path="", .line=0, .column=0, .message=""};
+    if (!error.getLocations().empty()) {
+      const SL::Location& location = error.getLocations().front();
+      diagnostic.path =
+          std::string(SL::FileSystem::getInstance()->toPath(location.m_fileId));
+      diagnostic.line = location.m_line;
+      diagnostic.column = location.m_column;
+      diagnostic.message = std::string(symbols->getSymbol(location.m_object));
+    }
+    diagnostics.push_back(diagnostic);
+  }
+  return diagnostics;
+}
+
 void CheckWithNoErrorsExpected(
     const fs::path& tests_path,
     const std::function<void(SL::Design*, SL::ErrorContainer*,

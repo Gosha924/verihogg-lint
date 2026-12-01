@@ -45,6 +45,7 @@
 #include "rules/extern_function_undeclared.h"
 #include "rules/extern_task_undeclared.h"
 #include "rules/fatal_rule.h"
+#include "rules/file_encoding_must_be_same.h"
 #include "rules/foreach_loop_condition.h"
 #include "rules/function_implementation_internal_return_type.h"
 #include "rules/function_implementation_return_type.h"
@@ -415,6 +416,9 @@ const auto globalRules = std::to_array<GlobalRule>({
     {.idName = "NO_DIRECTIVES_IN_ELEMENT_FILES",
      .description = "Do not use directives in files containing elements",
      .check = CheckNoDirectivesInElementFiles},
+    {.idName = "FILE_ENCODING_MUST_BE_SAME",
+     .description = "All files must have the same encoding",
+     .check = CheckFileEncodingMustBeSame},
 });
 
 constexpr size_t AllGlobalRulesSize = globalRules.size();

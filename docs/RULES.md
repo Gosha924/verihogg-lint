@@ -215,3 +215,6 @@
 
 - `CONSTRUCTS_CROSS_FILE`
    Language constructs must start and end in the same file
+
+- `FILE_ENCODING_MUST_BE_SAME`
+   All files must have the same encoding
