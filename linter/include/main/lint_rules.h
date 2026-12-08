@@ -319,7 +319,7 @@ inline constexpr std::array kLintRules = {
                  .text = "File has illegal extension '%s': "
                          "only .sv and .svh are allowed"},
     LintRuleInfo{.type = LINT_INCLUDE_WITH_PATH,
-                 .text = "Include directive uses a path '%s'."},
+                 .text = "Include directive uses a path '%s'"},
     LintRuleInfo{
         .type = LINT_CONDITIONAL_BLOCKS_CROSS_FILE,
         .text =
