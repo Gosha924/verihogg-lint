@@ -1,11 +1,11 @@
 #pragma once
 
 namespace SURELOG {
-class FileContent;
+class Design;
 class ErrorContainer;
 class SymbolTable;
 }  // namespace SURELOG
 
-void CheckLegalFileExtensions(const SURELOG::FileContent* fileContent,
+void CheckLegalFileExtensions(SURELOG::Design* design,
                               SURELOG::ErrorContainer* errors,
                               SURELOG::SymbolTable* symbols);

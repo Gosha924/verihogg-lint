@@ -19,7 +19,7 @@ auto BasePath() -> const fs::path {
 TEST(IllegalFileExtensionTest, NoError) {
   const fs::path tests_path{BasePath() / "IllegalFileExtension" / "NoError"};
 
-  test::CheckWithNoErrorsExpected(tests_path, CheckLegalFileExtensions);
+  global::CheckWithNoErrorsExpected(tests_path, CheckLegalFileExtensions);
 }
 
 TEST(IllegalFileExtensionTest, RaiseError) {
@@ -27,7 +27,7 @@ TEST(IllegalFileExtensionTest, RaiseError) {
 
   const std::unordered_set<SURELOG::ErrorDefinition::ErrorType> ignoreList{};
 
-  test::CheckWithErrorsExpected(tests_path,
-                                verihogg_lint::LINT_ILLEGAL_FILE_EXTENSION,
-                                ignoreList, CheckLegalFileExtensions);
+  global::CheckWithErrorsExpected(tests_path,
+                                  verihogg_lint::LINT_ILLEGAL_FILE_EXTENSION,
+                                  ignoreList, CheckLegalFileExtensions);
 }

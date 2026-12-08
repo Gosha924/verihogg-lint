@@ -257,9 +257,6 @@ const auto allRules = std::to_array<Rule>({
      .description =
          "Instance  of checker is not allowed in procedural code of checker",
      .check = CheckIllegalCheckerInstance},
-    {.idName = "ILLEGAL_FILE_EXTENSION",
-     .description = "Source file must use an allowed extension (.sv, .svh)",
-     .check = CheckLegalFileExtensions},
 });
 
 constexpr size_t AllRulesSize = allRules.size();
@@ -403,6 +400,9 @@ const auto globalRules = std::to_array<GlobalRule>({
      .description = "ifdef/ifndef compiler directives should have their "
                     "corresponding endif directive in the same file.",
      .check = CheckConditionalBlocksCrossFile},
+    {.idName = "ILLEGAL_FILE_EXTENSION",
+     .description = "Source file must use an allowed extension (.sv, .svh)",
+     .check = CheckLegalFileExtensions},
 });
 
 constexpr size_t AllGlobalRulesSize = globalRules.size();
