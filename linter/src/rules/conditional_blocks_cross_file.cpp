@@ -19,17 +19,16 @@ void CheckConditionalBlocksCrossFile(SL::Design* design,
   if (design == nullptr) {
     return;
   }
+  static const SL::VObjectTypeUnorderedSet kConditionalDirectives{
+      SL::VObjectType::ppIfdef_directive, SL::VObjectType::ppIfndef_directive,
+      SL::VObjectType::ppEndif_directive};
   for (const auto& entry : design->getAllPPFileContents()) {
     SL::FileContent* ppFC = entry.second;
     if (ppFC == nullptr) {
       continue;
     }
-    const std::vector<SL::NodeId> nodes = ppFC->sl_collect_all(
-        ppFC->getRootNode(),
-        SL::VObjectTypeUnorderedSet{SL::VObjectType::ppIfdef_directive,
-                                    SL::VObjectType::ppIfndef_directive,
-                                    SL::VObjectType::ppEndif_directive});
-
+    const std::vector<SL::NodeId> nodes =
+        ppFC->sl_collect_all(ppFC->getRootNode(), kConditionalDirectives);
     std::vector<SL::NodeId> openBlocks;
     for (const SL::NodeId id : nodes) {
       if (ppFC->Type(id) == SL::VObjectType::ppEndif_directive) {
