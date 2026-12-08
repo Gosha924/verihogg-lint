@@ -8,7 +8,6 @@
 #include <cctype>
 #include <filesystem>
 #include <string>
-#include <vector>
 
 #include "main/lint_rules.h"
 #include "utils/location_utils.h"
@@ -16,10 +15,9 @@
 namespace SL = SURELOG;
 
 namespace {
-auto IsExtensionAllowed(const std::string& extension,
-                        const std::vector<std::string>& allowedExtensions)
+auto IsExtensionAllowed(const std::string& extension, auto&& allowedExtensions)
     -> bool {
-  for (const std::string& allowed : allowedExtensions) {
+  for (const auto& allowed : allowedExtensions) {
     if (extension == allowed) {
       return true;
     }
@@ -35,7 +33,7 @@ void CheckLegalFileExtensions(const SL::FileContent* fileContent,
   if (fileContent == nullptr) {
     return;
   }
-  const std::vector<std::string> allowedExtensions = {".sv", ".svh"};
+  constexpr std::array allowedExtensions = {".sv", ".svh"};
   const std::filesystem::path filePath =
       SL::FileSystem::getInstance()->toPath(fileContent->getFileId());
 
