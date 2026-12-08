@@ -323,7 +323,7 @@ inline constexpr std::array kLintRules = {
     LintRuleInfo{
         .type = LINT_CONDITIONAL_BLOCKS_CROSS_FILE,
         .text =
-            "Conditional preprocessing block is not balanced in file '%s'"}};
+            "Conditional preprocessing block is not balanced"}};
 
 inline void RegisterLintRules() {
   std::ranges::for_each(kLintRules, [](const LintRuleInfo& rule) {
