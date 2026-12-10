@@ -1,10 +1,8 @@
 #include "rules/legal_file_extensions.h"
 
 #include <Surelog/Common/FileSystem.h>
-#include <Surelog/Common/PathId.h>
 #include <Surelog/Design/Design.h>
 #include <Surelog/Design/FileContent.h>
-#include <Surelog/ErrorReporting/Error.h>
 #include <Surelog/ErrorReporting/ErrorContainer.h>
 #include <Surelog/SourceCompile/SymbolTable.h>
 
@@ -44,28 +42,6 @@ auto GetLowercaseExtension(const std::filesystem::path& filePath)
   return extension;
 }
 
-void ReportExtensionError(const SL::FileContent* fileContent, SL::PathId fileId,
-                          const std::string& extension,
-                          SL::ErrorContainer* errors,
-                          SL::SymbolTable* symbols) {
-  if (fileContent != nullptr && fileContent->getRootNode()) {
-    ReportError(fileContent, fileContent->getRootNode(), extension,
-                verihogg_lint::LINT_ILLEGAL_FILE_EXTENSION, errors, symbols);
-    return;
-  }
-
-  if (!fileId || errors == nullptr || symbols == nullptr) {
-    return;
-  }
-
-  const verihogg_lint::LintId ruleId{
-      verihogg_lint::LINT_ILLEGAL_FILE_EXTENSION};
-  const SL::Location location{fileId, 1U, 1U,
-                              symbols->registerSymbol(extension)};
-  SL::Error error(ruleId, location);
-  errors->addError(error, false);
-}
-
 }  // namespace
 
 void CheckLegalFileExtensions(SL::Design* design, SL::ErrorContainer* errors,
@@ -80,20 +56,19 @@ void CheckLegalFileExtensions(SL::Design* design, SL::ErrorContainer* errors,
   }
 
   struct FileInfo {
-    SL::PathId fileId{};
     const SL::FileContent* content = nullptr;
   };
 
   std::map<std::string, FileInfo> files;
   const auto collectFiles = [&](const auto& contents) {
     for (const auto& [fileId, content] : contents) {
-      if (!fileId) {
+      if (!fileId || content == nullptr || !content->getRootNode()) {
         continue;
       }
 
       std::string path(fileSystem->toPath(fileId));
       if (!path.empty()) {
-        files.try_emplace(std::move(path), FileInfo{fileId, content});
+        files.try_emplace(std::move(path), FileInfo{content});
       }
     }
   };
@@ -105,8 +80,8 @@ void CheckLegalFileExtensions(SL::Design* design, SL::ErrorContainer* errors,
     const std::string extension =
         GetLowercaseExtension(std::filesystem::path{path});
     if (!IsExtensionAllowed(extension)) {
-      ReportExtensionError(file.content, file.fileId, extension, errors,
-                           symbols);
+      ReportError(file.content, file.content->getRootNode(), extension,
+                  verihogg_lint::LINT_ILLEGAL_FILE_EXTENSION, errors, symbols);
     }
   }
 }
